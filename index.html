@@ -1014,50 +1014,122 @@
   }
 
   // ---------- 블루투스/USB 바코드 스캐너 (키보드처럼 번호+엔터를 빠르게 입력) ----------
-  // 사람이 손으로 치는 속도와 구분하려고, 글자 사이 간격이 짧은 연속 입력만 스캔으로 봄.
   // 입력칸에 커서가 없어도 어느 화면에서든 동작: 홈=장바구니에 담기, 상품관리=등록 확인.
-  var KB_GAP_MS = 80;      // 스캐너 글자 간격 상한 (사람 손은 보통 이보다 느림)
-  var KB_MIN_LEN = 6;      // 이보다 짧으면 스캔으로 보지 않음
+  // - 입력칸에 커서가 있을 때: 사람 타자와 구분하려고 아주 빠른 연속 입력만 스캔으로 봄.
+  // - 커서가 없을 때: 사람이 칠 일이 없으므로 느린 스캐너도 받음.
+  // - 엔터를 안 보내는 스캐너: 입력이 멈춘 뒤 체크섬이 맞으면 자동으로 조회.
+  var KB_GAP_MS = 80;         // 입력칸에 커서가 있을 때 글자 간격 상한
+  var KB_GAP_FREE_MS = 500;   // 커서가 없을 때 글자 간격 상한
+  var KB_IDLE_MS = 600;       // 엔터 없이 이만큼 멈추면 입력이 끝난 것으로 봄
+  var KB_MIN_LEN = 6;         // 이보다 짧으면 스캔으로 보지 않음
   var kbBuf = '';
   var kbLast = 0;
+  var kbTimer = null;
+
+  // 스캐너 받이 칸: 안드로이드는 커서가 있는 칸에만 글자를 넣어 주는 경우가 있어,
+  // 다른 입력칸을 쓰지 않을 때 보이지 않는 칸에 커서를 둠. inputmode=none 이라 화면 키보드는 안 뜸.
+  var kbCatcher = document.createElement('input');
+  kbCatcher.type = 'text';
+  kbCatcher.id = 'kb-catcher';
+  kbCatcher.setAttribute('inputmode', 'none');
+  kbCatcher.setAttribute('autocomplete', 'off');
+  kbCatcher.setAttribute('aria-hidden', 'true');
+  kbCatcher.tabIndex = -1;
+  kbCatcher.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none;';
+  document.body.appendChild(kbCatcher);
 
   function isEditable(el){
-    return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    return !!el && el !== kbCatcher && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
   }
+
+  function focusCatcher(){
+    var el = document.activeElement;
+    var inUse = isEditable(el) && el.getClientRects().length > 0;   // 닫힌 창 안에 남은 커서는 무시
+    if(document.visibilityState !== 'visible' || inUse) return;
+    kbCatcher.focus({ preventScroll:true });
+  }
+  document.addEventListener('click', function(e){
+    if(e.detail > 0) setTimeout(focusCatcher, 80);   // 손·마우스로 누른 뒤에만 (키보드로 버튼을 옮겨 다니는 경우는 그대로)
+  });
+  document.addEventListener('focusout', function(){
+    setTimeout(function(){ if(document.activeElement === document.body) focusCatcher(); }, 80);
+  });
+  document.addEventListener('visibilitychange', focusCatcher);
+  window.addEventListener('focus', function(){ if(document.activeElement === document.body) focusCatcher(); });
+
+  function kbReset(){
+    clearTimeout(kbTimer);
+    kbBuf = '';
+    kbCatcher.value = '';
+  }
+
+  // 일부 기기는 e.key 를 'Unidentified' 로 보내므로 code / keyCode 로도 숫자를 알아냄
+  function kbKeyOf(e){
+    var key = e.key || '';
+    if(key && key !== 'Unidentified' && key !== 'Process') return key;
+    var m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code || '');
+    if(m) return m[1];
+    if(e.code === 'Enter' || e.code === 'NumpadEnter' || e.keyCode === 13) return 'Enter';
+    if(e.keyCode >= 48 && e.keyCode <= 57) return String(e.keyCode - 48);
+    if(e.keyCode >= 96 && e.keyCode <= 105) return String(e.keyCode - 96);
+    return '';
+  }
+
+  function kbSubmit(code){
+    var el = document.activeElement;
+    if(isEditable(el) && el.id !== 'reg-barcode'){
+      // 입력칸에 커서가 있었다면 스캐너가 쳐 넣은 번호를 지움
+      if(el.id === 'search-input' || el.id === 'product-search'){
+        el.value = '';
+        document.getElementById('search-results').classList.remove('show');
+      }else if(typeof el.value === 'string' && el.value.slice(-code.length) === code){
+        el.value = el.value.slice(0, -code.length);
+      }
+    }
+    kbReset();
+    handleHardwareScan(code);
+  }
+
+  // 엔터 없이 입력이 멈췄을 때
+  function kbIdle(){
+    var free = !isEditable(document.activeElement);
+    var typed = kbCatcher.value.replace(/\s/g, '');
+    var code = (free && typed.length > kbBuf.length) ? typed : kbBuf;
+    if(checksumValid(code)){ kbSubmit(code); return; }
+    if(free && code.length >= KB_MIN_LEN) showToast('바코드를 끝까지 읽지 못했어요. 다시 찍어 주세요.', 'danger');
+    kbReset();
+  }
+  function kbWaitIdle(){
+    clearTimeout(kbTimer);
+    kbTimer = setTimeout(kbIdle, KB_IDLE_MS);
+  }
+  kbCatcher.addEventListener('input', kbWaitIdle);
 
   document.addEventListener('keydown', function(e){
     if(e.ctrlKey || e.metaKey || e.altKey) return;
     var now = Date.now();
-    var key = e.key || '';
+    var key = kbKeyOf(e);
+    var free = !isEditable(document.activeElement);
 
     if(key === 'Enter' || key === 'Tab'){
-      var code = kbBuf;
-      var burst = code.length >= KB_MIN_LEN && (now - kbLast) < 200;
-      kbBuf = '';
-      if(!burst) return;
+      var typed = free ? kbCatcher.value.replace(/\s/g, '') : '';
+      var code = typed.length > kbBuf.length ? typed : kbBuf;
+      var done = code.length >= KB_MIN_LEN && (free || (now - kbLast) < 200);
+      if(!done){ kbReset(); return; }
       // 스캔으로 판정 → 입력칸 자체의 엔터 처리(중복 조회)를 막고 여기서만 처리
       e.preventDefault();
       e.stopPropagation();
-      var el = document.activeElement;
-      if(isEditable(el) && el.id !== 'reg-barcode'){
-        // 입력칸에 커서가 있었다면 스캐너가 쳐 넣은 번호를 지움
-        if(el.id === 'search-input' || el.id === 'product-search'){
-          el.value = '';
-          document.getElementById('search-results').classList.remove('show');
-        }else if(typeof el.value === 'string' && el.value.slice(-code.length) === code){
-          el.value = el.value.slice(0, -code.length);
-        }
-      }
-      handleHardwareScan(code);
+      kbSubmit(code);
       return;
     }
 
     if(key.length === 1 && /[0-9A-Za-z\-]/.test(key)){
-      if(now - kbLast > KB_GAP_MS) kbBuf = '';
+      if(now - kbLast > (free ? KB_GAP_FREE_MS : KB_GAP_MS)) kbReset();
       kbBuf += key;
       kbLast = now;
-    }else if(key !== 'Shift'){
-      kbBuf = '';
+      kbWaitIdle();
+    }else if(key && key !== 'Shift'){
+      kbReset();
     }
   }, true);
 
@@ -1145,6 +1217,7 @@
   document.getElementById('reg-cancel').addEventListener('click', function(){
     document.getElementById('register-modal').classList.add('hidden');
     pendingBarcode = null;
+    setTimeout(focusCatcher, 80);
   });
   document.getElementById('reg-save').addEventListener('click', async function(){
     var barcode = document.getElementById('reg-barcode').value.trim();
@@ -1162,6 +1235,7 @@
       var res = await supa.from('products').insert([{ barcode: barcode, name: name, price: price }]).select().single();
       if(res.error) throw res.error;
       document.getElementById('register-modal').classList.add('hidden');
+      setTimeout(focusCatcher, 80);   // 이어서 바로 다음 상품을 찍을 수 있게
       if(scanMode === 'manage'){
         showToast(name + ' 등록했어요');
         loadAllProducts(document.getElementById('product-search').value.trim());
@@ -1667,6 +1741,7 @@
   if(DEMO_SCANNER) setupScannerDemo();
   renderQuickItems();
   renderCart();
+  focusCatcher();
 })();
 </script>
 </body>
