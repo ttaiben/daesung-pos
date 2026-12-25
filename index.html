@@ -11,7 +11,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   :root{
     /* Brand & accent */
@@ -91,12 +90,12 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:10px 20px;
+    padding:7px 20px;
     background:var(--color-canvas);
     border-bottom:1px solid var(--color-hairline);
     z-index:20;
   }
-  .header-logo{ height:160px; width:160px; display:block; }
+  .header-logo{ height:54px; width:auto; display:block; }
   .conn-dot{
     position:absolute;
     right:20px;
@@ -109,45 +108,20 @@
   .conn-dot.connected{ background:var(--color-success); }
 
   /* Views */
-  main.view{ display:none; padding:20px 20px 12px; flex:1; }
+  main.view{ display:none; padding:12px 20px 12px; flex:1; }
   main.view.active{ display:block; }
-
-  /* Scan hero — treated as a saturated feature card, the page's one bold element */
-  .btn-scan{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
-    height:88px;
-    background:var(--color-brand-ochre);
-    color:var(--color-ink);
-    font-size:18px;
-    font-weight:700;
-    border-radius:var(--radius-xl);
-    transition:transform .12s ease;
-  }
-  .btn-scan:active{ transform:scale(.98); }
-  .btn-scan svg{ width:28px; height:28px; flex-shrink:0; }
-  .btn-scan-compact{ height:56px; font-size:15px; border-radius:var(--radius-lg); }
-  .btn-scan-compact svg{ width:22px; height:22px; }
-
-  .link-btn{
-    display:block;
-    margin:12px auto 0;
-    font-size:13px;
-    color:var(--color-muted);
-    text-decoration:underline;
-    text-underline-offset:3px;
-  }
 
   .hw-scan-hint{
     display:flex; align-items:center; justify-content:center; gap:7px;
-    margin:10px 0 0; font-size:13px; color:var(--color-muted);
+    margin:0 0 4px; font-size:13px; color:var(--color-muted);
+  }
+  .link-btn{
+    padding:8px 4px; font-size:13px; color:var(--color-muted);
+    text-decoration:underline; text-underline-offset:3px;
   }
   .hw-dot{ width:7px; height:7px; border-radius:50%; background:var(--color-brand-mint); flex-shrink:0; }
 
-  .search-row{ margin-top:24px; position:relative; }
+  .search-row{ margin-top:0; position:relative; }
   .search-row input{
     width:100%;
     height:44px;
@@ -334,36 +308,6 @@
   /* Modals */
   .modal{ position:fixed; inset:0; z-index:50; }
   .modal.hidden{ display:none; }
-  .modal-scanner{
-    position:absolute; inset:0; background:var(--color-primary);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
-  }
-  #scanner-region{
-    position:relative;
-    width:min(340px, 88vw); height:240px;
-    border-radius:var(--radius-lg); overflow:hidden;
-    border:2px solid var(--color-brand-ochre); background:#000;
-  }
-  #scanner-region video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; z-index:1; }
-  #scanner-guide{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:84%; height:110px;
-    border:2px solid rgba(255,255,255,.92);
-    border-radius:var(--radius-sm);
-    box-shadow:0 0 0 1000px rgba(0,0,0,.4);
-    pointer-events:none;
-    z-index:2;
-  }
-  .torch-btn{ left:18px; right:auto; }
-  .torch-btn.hidden{ display:none; }
-  .torch-btn.active{ background:var(--color-brand-ochre); color:var(--color-ink); }
-  .scanner-hint{ color:var(--color-surface-card); font-size:14px; margin-top:18px; text-align:center; padding:0 30px; }
-  .modal-close{
-    position:absolute; top:calc(18px + var(--safe-top)); right:18px; width:36px; height:36px;
-    color:#ffffff; font-size:20px; background:rgba(255,255,255,.14); border-radius:50%;
-  }
-
   .modal-card-wrap{ position:absolute; inset:0; background:rgba(10,10,10,.45); display:flex; align-items:flex-end; }
   .modal-card{
     width:100%; background:var(--color-surface-card); border-radius:var(--radius-xl) var(--radius-xl) 0 0;
@@ -435,14 +379,14 @@
       padding:0 32px;
     }
     .app-header{ grid-column:1 / -1; margin:0 -32px; }
-    .header-logo{ width:120px; height:120px; }
+    .header-logo{ height:64px; }
     main.view{ grid-column:1 / -1; grid-row:2; padding:28px 0 24px; }
     body[data-view="home"] #view-home{ grid-column:1; }
 
     /* 계산 패널: 홈 화면에서는 장바구니가 비어 있어도 항상 보이게 */
     .cart-footer{
       grid-column:2; grid-row:2; align-self:start;
-      position:sticky; top:calc(var(--safe-top) + 164px); bottom:auto;
+      position:sticky; top:calc(var(--safe-top) + 102px); bottom:auto;
       margin-top:28px;
       border-radius:var(--radius-xl);
       padding:26px 24px;
@@ -455,7 +399,6 @@
     .cart-footer .btn-primary, .cart-footer .btn-secondary{ flex:none; height:56px; font-size:17px; }
 
     /* 손가락으로 누르기 쉽게 장바구니 글씨·버튼 키우기 */
-    .btn-scan{ height:96px; font-size:20px; }
     .cart-section h2{ font-size:19px; }
     .quick-section h2{ font-size:19px; }
     .quick-grid{ gap:12px; }
@@ -479,7 +422,7 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    .btn-scan, .qty-stepper button{ transition:none; }
+    .qty-stepper button{ transition:none; }
   }
 </style>
 </head>
@@ -487,17 +430,12 @@
 <div id="app">
 
   <header class="app-header">
-    <img src="logo.png" alt="대성식품" class="header-logo">
+    <img src="logo_header.png" width="720" height="168" alt="대성식품" class="header-logo">
     <span id="conn-dot" class="conn-dot" title="Supabase 연결 상태"></span>
   </header>
 
   <main id="view-home" class="view active">
-    <button id="scan-btn" class="btn-scan" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M17 4h3a1 1 0 0 1 1 1v3"/><path d="M21 16v3a1 1 0 0 1-1 1h-3"/><path d="M7 20H4a1 1 0 0 1-1-1v-3"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
-      바코드 스캔
-    </button>
-    <button id="manual-barcode-btn" class="link-btn" type="button">카메라를 쓸 수 없나요? 바코드 직접 입력</button>
-    <p class="hw-scan-hint"><span class="hw-dot"></span>블루투스 스캐너는 이 화면에서 바로 찍으면 담겨요</p>
+    <p class="hw-scan-hint"><span class="hw-dot"></span>스캐너로 바로 찍으면 담겨요 <button id="manual-barcode-btn" class="link-btn" type="button">번호 직접 입력</button></p>
 
     <div class="search-row">
       <input id="search-input" type="text" placeholder="상품명으로 찾기" autocomplete="off">
@@ -518,11 +456,7 @@
   </main>
 
   <main id="view-products" class="view">
-    <button id="manage-scan-btn" class="btn-scan btn-scan-compact" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M17 4h3a1 1 0 0 1 1 1v3"/><path d="M21 16v3a1 1 0 0 1-1 1h-3"/><path d="M7 20H4a1 1 0 0 1-1-1v-3"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg>
-      바코드로 새 상품 등록
-    </button>
-    <button id="manage-manual-btn" class="link-btn" type="button">카메라를 쓸 수 없나요? 바코드 직접 입력</button>
+    <p class="hw-scan-hint"><span class="hw-dot"></span>새 상품은 스캐너로 찍어 등록해요 <button id="manage-manual-btn" class="link-btn" type="button">번호 직접 입력</button></p>
     <input id="product-search" type="text" placeholder="등록된 상품 검색" autocomplete="off">
     <div id="product-list" class="product-list"></div>
   </main>
@@ -586,17 +520,6 @@
   </nav>
 </div>
 
-<div id="scanner-modal" class="modal hidden">
-  <div class="modal-scanner">
-    <button id="scanner-close" class="modal-close" type="button">✕</button>
-    <button id="torch-btn" class="modal-close torch-btn hidden" type="button">🔦</button>
-    <div id="scanner-region">
-      <div id="scanner-guide"></div>
-    </div>
-    <p class="scanner-hint">흰 사각형 안에 바코드를 가득 채우고<br>10~15cm 거리를 유지해 주세요</p>
-  </div>
-</div>
-
 <div id="register-modal" class="modal hidden">
   <div class="modal-card-wrap">
     <div class="modal-card">
@@ -629,9 +552,6 @@
 
   var supa = null;
   var cart = [];               // {barcode, name, price, qty, id}
-  var html5QrCode = null;
-  var cameraStarted = false;
-  var scanning = false;
   var scanMode = 'cart';       // 'cart'(홈 화면, 장바구니에 담기) | 'manage'(상품관리 화면, DB 등록만)
   var pendingBarcode = null;
 
@@ -744,246 +664,6 @@
   }
   function formatWon(n){
     return Number(n || 0).toLocaleString('ko-KR') + '원';
-  }
-
-  // ---------- Scanner ----------
-  var nativeSupported = (typeof window.BarcodeDetector !== 'undefined');
-  var nativeDetector = null;
-  var videoEl = null;
-  var mediaStream = null;
-  var detectLoopId = null;
-  var scanCanvas = null;
-  var scanCtx = null;
-  var torchOn = false;
-
-  document.getElementById('scan-btn').addEventListener('click', function(){ scanMode = 'cart'; openScanner(); });
-  document.getElementById('manage-scan-btn').addEventListener('click', function(){ scanMode = 'manage'; openScanner(); });
-  document.getElementById('scanner-close').addEventListener('click', closeScanner);
-  document.getElementById('torch-btn').addEventListener('click', toggleTorch);
-
-  function openScanner(){
-    if(!supa){
-      showToast('먼저 설정 탭에서 Supabase를 연결해 주세요.', 'danger');
-      switchView('settings');
-      return;
-    }
-    document.getElementById('scanner-modal').classList.remove('hidden');
-    scanning = true;
-    if(cameraStarted){
-      // 카메라가 이미 켜져 있으면 다시 권한을 묻지 않고 그대로 이어서 사용
-      if(nativeSupported){ runDetectLoop(); } else { html5QrCode.resume(); }
-      return;
-    }
-    if(nativeSupported){
-      startNativeScanner();
-    }else{
-      startLibraryScanner();
-    }
-  }
-
-  function closeScanner(){
-    document.getElementById('scanner-modal').classList.add('hidden');
-    scanning = false;
-    if(torchOn) toggleTorch();
-    if(cameraStarted){
-      if(nativeSupported){
-        if(detectLoopId) cancelAnimationFrame(detectLoopId);
-      }else{
-        try{ html5QrCode.pause(true); }catch(e){}
-      }
-    }
-  }
-
-  function onScanSuccess(decodedText){
-    if(!scanning) return;
-    scanning = false;
-    beep();
-    if(nativeSupported){
-      if(detectLoopId) cancelAnimationFrame(detectLoopId);
-    }else{
-      try{ html5QrCode.pause(true); }catch(e){}
-    }
-    document.getElementById('scanner-modal').classList.add('hidden');
-    lookupProduct(decodedText.trim());
-  }
-
-  // 고해상도로 먼저 시도하고, 기기가 거부하면 기본 해상도로 자동 완화
-  async function getCameraStream(){
-    try{
-      return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false
-      });
-    }catch(e){
-      return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false
-      });
-    }
-  }
-
-  function tryEnableContinuousFocus(){
-    try{
-      var track = mediaStream.getVideoTracks()[0];
-      var caps = track.getCapabilities ? track.getCapabilities() : {};
-      if(caps.focusMode && caps.focusMode.indexOf('continuous') !== -1){
-        track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){});
-      }
-    }catch(e){}
-  }
-
-  function refreshTorchAvailability(){
-    try{
-      var track = mediaStream.getVideoTracks()[0];
-      var caps = track.getCapabilities ? track.getCapabilities() : {};
-      document.getElementById('torch-btn').classList.toggle('hidden', !caps.torch);
-    }catch(e){
-      document.getElementById('torch-btn').classList.add('hidden');
-    }
-  }
-
-  function toggleTorch(){
-    if(!mediaStream) return;
-    try{
-      var track = mediaStream.getVideoTracks()[0];
-      var next = !torchOn;
-      track.applyConstraints({ advanced: [{ torch: next }] }).then(function(){
-        torchOn = next;
-        document.getElementById('torch-btn').classList.toggle('active', torchOn);
-      }).catch(function(){});
-    }catch(e){}
-  }
-
-  // --- 네이티브 BarcodeDetector 경로: 안드로이드 크롬 등에서 기기 내장 ML 인식 엔진을
-  //     그대로 사용해서, 웹앱 전용 바코드 앱과 가장 비슷한 속도/정확도를 냄 ---
-  async function startNativeScanner(){
-    try{
-      nativeDetector = new BarcodeDetector({ formats: ['ean_13','ean_8','upc_a'] });
-    }catch(e){
-      // 이 기기/브라우저는 지원 형식이 달라 네이티브 인식이 안 됨 → 대체 경로로 전환
-      nativeSupported = false;
-      startLibraryScanner();
-      return;
-    }
-    try{
-      mediaStream = await getCameraStream();
-      var region = document.getElementById('scanner-region');
-      var oldVideo = region.querySelector('video');
-      if(oldVideo) oldVideo.remove();
-      videoEl = document.createElement('video');
-      videoEl.setAttribute('playsinline', 'true');
-      videoEl.setAttribute('muted', '');
-      videoEl.muted = true;
-      region.appendChild(videoEl);
-      videoEl.srcObject = mediaStream;
-      await videoEl.play();
-      cameraStarted = true;
-      tryEnableContinuousFocus();
-      refreshTorchAvailability();
-      scanCanvas = document.createElement('canvas');
-      scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
-      runDetectLoop();
-    }catch(err){
-      console.error('native camera start error', err);
-      handleCameraError(err);
-    }
-  }
-
-  // 화면에 보이는 흰 가이드 박스 영역만 잘라내 분석 → 배경 잡음이 줄고
-  // 같은 해상도라도 바코드가 이미지에서 차지하는 비중이 커져서(디지털 확대 효과) 인식이 쉬워짐
-  function computeGuideCropRect(){
-    var region = document.getElementById('scanner-region');
-    var guide = document.getElementById('scanner-guide');
-    if(!region || !guide || !videoEl.videoWidth || !videoEl.videoHeight) return null;
-    var rRect = region.getBoundingClientRect();
-    var gRect = guide.getBoundingClientRect();
-    var containerW = rRect.width, containerH = rRect.height;
-    var nativeW = videoEl.videoWidth, nativeH = videoEl.videoHeight;
-    if(!containerW || !containerH) return null;
-    var scale = Math.max(containerW / nativeW, containerH / nativeH);
-    var dispW = nativeW * scale, dispH = nativeH * scale;
-    var offX = (dispW - containerW) / 2;
-    var offY = (dispH - containerH) / 2;
-    var x = (offX + (gRect.left - rRect.left)) / scale;
-    var y = (offY + (gRect.top - rRect.top)) / scale;
-    var w = gRect.width / scale;
-    var h = gRect.height / scale;
-    x = Math.max(0, Math.min(x, nativeW - 1));
-    y = Math.max(0, Math.min(y, nativeH - 1));
-    w = Math.max(1, Math.min(w, nativeW - x));
-    h = Math.max(1, Math.min(h, nativeH - y));
-    return { x:x, y:y, w:w, h:h };
-  }
-
-  function runDetectLoop(){
-    if(!scanning || !nativeDetector || !videoEl) return;
-    var source = videoEl;
-    var crop = computeGuideCropRect();
-    if(crop){
-      scanCanvas.width = Math.round(crop.w);
-      scanCanvas.height = Math.round(crop.h);
-      scanCtx.drawImage(videoEl, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
-      source = scanCanvas;
-    }
-    nativeDetector.detect(source).then(function(codes){
-      if(!scanning) return;
-      if(codes && codes.length){
-        var value = codes[0].rawValue || '';
-        if(value && checksumValid(value)){
-          onScanSuccess(value);
-          return;
-        }
-        // 체크섬이 안 맞으면 오탐으로 보고 무시하고 계속 스캔
-      }
-      detectLoopId = requestAnimationFrame(runDetectLoop);
-    }).catch(function(){
-      detectLoopId = requestAnimationFrame(runDetectLoop);
-    });
-  }
-
-  // --- html5-qrcode 경로: BarcodeDetector 미지원 브라우저(주로 iOS 사파리/크롬)용 대체 ---
-  function startLibraryScanner(){
-    var formats = window.Html5QrcodeSupportedFormats ? [
-      Html5QrcodeSupportedFormats.EAN_13,
-      Html5QrcodeSupportedFormats.EAN_8,
-      Html5QrcodeSupportedFormats.UPC_A
-    ] : undefined;
-    html5QrCode = new Html5Qrcode("scanner-region", {
-      formatsToSupport: formats,
-      useBarCodeDetectorIfSupported: true,
-      verbose:false
-    });
-    html5QrCode.start(
-      { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
-      { fps: 10, qrbox: { width: 300, height: 130 }, aspectRatio: 1.7777778 },
-      function(decodedText){
-        if(checksumValid(decodedText)) onScanSuccess(decodedText);
-        // 체크섬이 안 맞으면 무시하고 계속 스캔(콜백만 받고 아무 것도 안 함)
-      },
-      function(){ /* 인식 실패는 계속 시도하므로 무시 */ }
-    ).then(function(){
-      cameraStarted = true;
-    }).catch(function(err){
-      console.error('camera start error', err);
-      handleCameraError(err);
-    });
-  }
-
-  function handleCameraError(err){
-    var msg = '카메라를 열 수 없어요.';
-    var name = (err && (err.name || err.message)) || '';
-    if(/NotAllowed|Permission/i.test(name)){
-      msg = '카메라 권한이 거부돼 있어요. 주소창의 자물쇠(또는 정보) 아이콘 → 권한 → 카메라를 "허용"으로 바꿔 주세요.';
-    }else if(/NotFound|DevicesNotFound/i.test(name)){
-      msg = '이 기기에서 후면 카메라를 찾지 못했어요.';
-    }else if(/NotReadable|TrackStart/i.test(name)){
-      msg = '카메라가 다른 앱에서 사용 중일 수 있어요. 다른 카메라 앱이나 탭을 닫고 다시 시도해 주세요.';
-    }else if(/Overconstrained|ConstraintNotSatisfied/i.test(name)){
-      msg = '이 기기의 카메라와 설정이 맞지 않아요. 바코드 직접 입력을 이용해 주세요.';
-    }
-    showToast(msg, 'danger');
-    scanning = false;
-    document.getElementById('scanner-modal').classList.add('hidden');
   }
 
   // EAN-13 / EAN-8 / UPC-A / UPC-E 체크섬 검증 — 흔들림/반사로 잘못 읽은 코드를 걸러냄
@@ -1146,23 +826,11 @@
       showToast('바코드를 ' + code + ' 로 바꿨어요');
       return;
     }
-    // 카메라 스캔 창이 열려 있으면 닫고 스캐너 값을 사용
-    if(!document.getElementById('scanner-modal').classList.contains('hidden')) closeScanner();
     var view = getCurrentView();
     if(view === 'settings'){ switchView('home'); view = 'home'; }
     scanMode = (view === 'products') ? 'manage' : 'cart';
     lookupProduct(code);
   }
-
-  window.addEventListener('beforeunload', function(){
-    if(cameraStarted){
-      if(nativeSupported && mediaStream){
-        mediaStream.getTracks().forEach(function(t){ t.stop(); });
-      }else if(!nativeSupported){
-        try{ html5QrCode.stop(); }catch(e){}
-      }
-    }
-  });
 
   document.getElementById('manual-barcode-btn').addEventListener('click', function(){
     scanMode = 'cart';
@@ -1212,7 +880,10 @@
     document.getElementById('reg-name').value = '';
     document.getElementById('reg-price').value = '';
     document.getElementById('register-modal').classList.remove('hidden');
-    setTimeout(function(){ document.getElementById('reg-name').focus(); }, 50);
+    // 상품명 칸에 커서를 두지 않음: 화면 키보드가 저절로 올라와 창을 가리기 때문.
+    // 사람이 칸을 직접 눌렀을 때만 키보드가 뜸.
+    if(isEditable(document.activeElement)) document.activeElement.blur();
+    focusCatcher();
   }
   document.getElementById('reg-cancel').addEventListener('click', function(){
     document.getElementById('register-modal').classList.add('hidden');
